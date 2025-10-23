@@ -1,25 +1,31 @@
-import logo from './logo.svg';
-import './App.css';
+"use client";
+import { useEffect, useState } from "react";
+import AiPoweredSustainabilityAutomatingCarbonFootprintCalculationsComponent from "./AiPoweredSustainabilityAutomatingCarbonFootprintCalculationsComponent.jsx";
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+const blogPosts = {
+"AIPowered": { component: AiPoweredSustainabilityAutomatingCarbonFootprintCalculationsComponent, title: "AI-Powered Sustainability: Automating Carbon Footprint Calculations for Businesses", description: "Explore how AI technology is transforming the way businesses calculate and manage their carbon footprints, leading to enhanced sustainability efforts." }
+};
+
+export default function App() {
+  const [blog, setBlog] = useState(null);
+  const [blogKey, setBlogKey] = useState(null);
+
+  useEffect(() => {
+    fetch("/blog.json")
+      .then(res => res.json())
+      .then(data => {
+        const firstKey = Object.keys(data.BlogPostPage)[0];
+        setBlogKey(firstKey);
+        setBlog(data.BlogPostPage[firstKey]);
+      })
+      .catch(err => console.error("Error loading blog.json:", err));
+  }, []);
+
+  if (!blog || !blogKey) return <div className="text-white p-8">Loading...</div>;
+
+  const BlogComponent = blogPosts[blogKey]?.component;
+
+  if (!BlogComponent) return <div className="text-white p-8">Blog component not found.</div>;
+
+  return <BlogComponent blog={blog} />;
 }
-
-export default App;
